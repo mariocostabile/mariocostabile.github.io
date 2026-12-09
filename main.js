@@ -1,30 +1,22 @@
-// Italian copy lives in index.html; English overrides live here.
+// Static copy is baked into / (Italian) and /en/ (English) at build time:
+// see scripts/build-pages.mjs. Only strings set from JS live here.
 const T = {
-  it: {},
+  it: {
+    copy: "Copia", copied: "Copiata", synced: "Sincronizzato con GitHub", star: "stella", stars: "stelle",
+    load_error: "Non riesco a caricare i progetti in questo momento.", load_error_link: "Vedili su GitHub",
+  },
   en: {
-    skip: "Skip to content", nav_about: "About", nav_edu: "Education", nav_skills: "Skills", nav_projects: "Projects", nav_contact: "Contact",
-    role: "BSc in Computer Engineering",
-    lead: "Currently an MSc student in Artificial Intelligence & Machine Learning at the University of Calabria.",
-    cta_contact: "Get in touch", cta_projects: "See projects", cta_cv: "View CV", f_city: "City", f_study: "Studying",
-    about: "I take a methodical approach to every project and see it through to completion. I don't rest on what I already know: I look for opportunities to learn and enjoy working across different fields, from artificial intelligence to web and mobile development.",
-    msc: "MSc in Artificial Intelligence & Machine Learning", bsc: "BSc in Computer Engineering", unical: "University of Calabria", ongoing: "Ongoing",
-    sk_lang: "Languages", sk_other: "Other", sk_other_v: "Concurrency & multithreading · Telegram bots",
-    col_lang: "Language", col_upd: "Updated",
-    all_repos: "See all repositories", contact_intro: "For internship or job opportunities, get in touch.", copy: "Copy", copied: "Copied", italy: "Italy",
-    synced: "Synced with GitHub", star: "star", stars: "stars",
+    copy: "Copy", copied: "Copied", synced: "Synced with GitHub", star: "star", stars: "stars",
     load_error: "Projects can't be loaded right now.", load_error_link: "See them on GitHub",
   },
 };
-document.querySelectorAll("[data-i18n]").forEach((e) => { T.it[e.dataset.i18n] ??= e.textContent; });
-Object.assign(T.it, {
-  synced: "Sincronizzato con GitHub", star: "stella", stars: "stelle", copied: "Copiata",
-  load_error: "Non riesco a caricare i progetti in questo momento.", load_error_link: "Vedili su GitHub",
-});
+const lang = document.documentElement.lang === "en" ? "en" : "it";
+const DATA_URL = new URL("data/projects.json", document.currentScript.src); // same file from / and /en/
 
 const REPOS_URL = "https://github.com/mariocostabile?tab=repositories";
 const EMAIL = "mariocostabile05@gmail.com";
 const $ = (s) => document.querySelector(s);
-let lang, data = null, failed = false;
+let data = null, failed = false;
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -80,20 +72,6 @@ function renderProjects() {
   $("#sync").textContent = `${t.synced} · ${day}`;
 }
 
-function render(l) {
-  lang = l;
-  document.querySelectorAll("[data-i18n]").forEach((e) => { e.textContent = T[l][e.dataset.i18n]; });
-  document.documentElement.lang = l;
-  $("#cv").href = `assets/cv/cv-mario-costabile-${l}.pdf`;
-  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === l));
-  renderProjects();
-}
-
-document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => {
-  try { localStorage.setItem("lang", b.dataset.lang); } catch {}
-  render(b.dataset.lang);
-}));
-
 $("#copy").addEventListener("click", async (e) => {
   const label = e.currentTarget.querySelector("span");
   try {
@@ -103,11 +81,7 @@ $("#copy").addEventListener("click", async (e) => {
   } catch {} // clipboard blocked: the mailto link next to it still works
 });
 
-let saved = null;
-try { saved = localStorage.getItem("lang"); } catch {}
-render(saved === "it" ? "it" : "en");
-
-fetch("data/projects.json")
+fetch(DATA_URL)
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then((d) => { data = d; $("#cv").hidden = !d.hasCV; })
   .catch(() => { failed = true; })

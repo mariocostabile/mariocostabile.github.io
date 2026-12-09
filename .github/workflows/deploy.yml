@@ -32,7 +32,8 @@ jobs:
       - name: Build
         run: |
           mkdir -p _site
-          cp index.html style.css main.js robots.txt sitemap.xml _site/
+          cp style.css main.js robots.txt sitemap.xml _site/
+          node scripts/build-pages.mjs _site
           cp -r assets _site/
           rm -f _site/assets/cv/LEGGIMI.md
           node scripts/fetch-projects.mjs _site/data/projects.json
